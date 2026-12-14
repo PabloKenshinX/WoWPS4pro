@@ -22,6 +22,7 @@ jobs:
       - name: Compilar PKG
         run: |
           export OO_PS4_TOOLCHAIN="$HOME/ps4-toolchain"
+          chmod +x tools/ps4/*.sh
           bash tools/ps4/build_ps4_pkg.sh --jobs 4
       - uses: actions/upload-artifact@v4
         with:
