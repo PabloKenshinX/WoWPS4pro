@@ -1,0 +1,30 @@
+name: Compilar WoWPS PS4
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Instalar herramientas
+        run: |
+          echo "deb http://security.ubuntu.com/ubuntu focal-security main" | sudo tee /etc/apt/sources.list.d/focal.list
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 llvm-18 cmake ninja-build libssl1.1
+      - name: Descargar OpenOrbis
+        run: bash tools/ps4/fetch-toolchain.sh "$HOME/ps4-toolchain" 18
+      - name: Compilar PKG
+        run: |
+          export OO_PS4_TOOLCHAIN="$HOME/ps4-toolchain"
+          bash tools/ps4/build_ps4_pkg.sh --jobs 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WoWPS-pkg
+          path: build-ps4/pkg/*.pkg
+          if-no-files-found: error
