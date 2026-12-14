@@ -101,6 +101,12 @@ void PaperUI::begin(float deltaSeconds, float scale) {
     scale_ = scale > 0.0f ? scale : 1.0f;
     page_ = ImGui::GetBackgroundDrawList();
     overlay_ = ImGui::GetForegroundDrawList();
+
+#ifdef WOWEE_PS4
+    // The foreground list draws above every window, including the on-screen
+    // keyboard modal. While typing, keep panels below it.
+    if (platform::ps4::keyboardOpen()) overlay_ = page_;
+#endif
     dl_ = page_;
 
     bodyFace_ = interfaceFace("frizqt__.ttf");
